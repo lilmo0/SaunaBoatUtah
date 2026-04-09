@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sauna Boat — Steam on the Water</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --birch: #F5F0E8;
+      --ember: #C4612A;
+      --ember-light: #E8956A;
+      --steam: #D8D0C4;
+      --dark: #1A1612;
+      --bark: #3D2F22;
+      --water: #2A4A5E;
+      --mist: rgba(245,240,232,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background-color: var(--dark);
+      color: var(--birch);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      background: linear-gradient(to bottom, rgba(26,22,18,0.95), transparent);
+    }
+    .nav-logo {
+      font-size: 1.1rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      font-weight: 300;
+      color: var(--birch);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex; gap: 2.5rem; list-style: none;
+    }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--steam);
+      text-decoration: none;
+      transition: color 0.25s;
+    }
+    .nav-links a:hover { color: var(--birch); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 3rem 6rem;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 60% 40%, rgba(42,74,94,0.45) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 30% 70%, rgba(196,97,42,0.2) 0%, transparent 60%),
+        linear-gradient(175deg, #0D1318 0%, #1A1612 40%, #0F1A22 100%);
+    }
+    /* Steam wisps */
+    .wisps {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .wisp {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(245,240,232,0.04);
+      filter: blur(40px);
+      animation: drift linear infinite;
+    }
+    .wisp:nth-child(1) { width: 300px; height: 400px; left: 55%; top: 10%; animation-duration: 22s; animation-delay: -5s; }
+    .wisp:nth-child(2) { width: 200px; height: 350px; left: 65%; top: 5%;  animation-duration: 18s; animation-delay: -10s; }
+    .wisp:nth-child(3) { width: 180px; height: 280px; left: 50%; top: 20%; animation-duration: 26s; animation-delay: -2s; }
+    @keyframes drift {
+      0%   { transform: translateY(0)   scaleX(1);   opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 0.6; }
+      100% { transform: translateY(-120px) scaleX(1.2); opacity: 0; }
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ember-light);
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    .hero-title {
+      font-size: clamp(3.5rem, 9vw, 8rem);
+      font-weight: 300;
+      line-height: 0.92;
+      letter-spacing: -0.01em;
+      position: relative;
+      max-width: 14ch;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--ember-light);
+    }
+    .hero-sub {
+      margin-top: 2rem;
+      font-size: 1.25rem;
+      font-weight: 300;
+      color: var(--steam);
+      max-width: 38ch;
+      line-height: 1.6;
+      position: relative;
+    }
+    .hero-cta {
+      margin-top: 3rem;
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+      position: relative;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 1rem 2.75rem;
+      background: var(--ember);
+      color: var(--birch);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.18s;
+    }
+    .btn-primary:hover { background: var(--ember-light); transform: translateY(-1px); }
+
+    .btn-ghost {
+      display: inline-block;
+      padding: 1rem 2rem;
+      background: transparent;
+      color: var(--steam);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 0.5px solid rgba(216,208,196,0.35);
+      cursor: pointer;
+      transition: border-color 0.25s, color 0.25s;
+    }
+    .btn-ghost:hover { border-color: var(--birch); color: var(--birch); }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2.5rem;
+      right: 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--steam);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, transparent, var(--steam));
+      animation: scrollpulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollpulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+    /* ── STATS BAND ── */
+    .stats-band {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 0.5px solid rgba(216,208,196,0.15);
+      border-bottom: 0.5px solid rgba(216,208,196,0.15);
+    }
+    .stat {
+      padding: 3rem;
+      border-right: 0.5px solid rgba(216,208,196,0.12);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num {
+      font-size: 3.5rem;
+      font-weight: 300;
+      color: var(--ember-light);
+      line-height: 1;
+    }
+    .stat-unit {
+      font-size: 1.2rem;
+      color: var(--steam);
+    }
+    .stat-label {
+      margin-top: 0.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--steam);
+      opacity: 0.7;
+    }
+
+    /* ── EXPERIENCE SECTION ── */
+    .section {
+      padding: 7rem 3rem;
+    }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ember-light);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.1;
+      max-width: 20ch;
+    }
+    .section-title em { font-style: italic; color: var(--ember-light); }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      margin-top: 5rem;
+      background: rgba(216,208,196,0.1);
+    }
+    .feature {
+      background: var(--dark);
+      padding: 3rem;
+      transition: background 0.3s;
+    }
+    .feature:hover { background: rgba(26,22,18,0.6); }
+    .feature-icon {
+      font-size: 1.6rem;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+    .feature-title {
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 0.75rem;
+    }
+    .feature-desc {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: var(--steam);
+      line-height: 1.7;
+    }
+
+    /* ── DIVIDER ── */
+    .divider-quote {
+      padding: 6rem 3rem;
+      background: var(--bark);
+      text-align: center;
+    }
+    .divider-quote blockquote {
+      font-size: clamp(1.5rem, 3.5vw, 2.6rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.4;
+      color: var(--birch);
+      max-width: 30ch;
+      margin: 0 auto;
+    }
+    .divider-quote cite {
+      display: block;
+      margin-top: 1.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ember-light);
+      font-style: normal;
+    }
+
+    /* ── BOOKING SECTION ── */
+    #book {
+      padding: 7rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+      background: #110F0D;
+    }
+    .booking-info .section-title { margin-top: 1rem; }
+    .booking-info p {
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--steam);
+      line-height: 1.75;
+      max-width: 42ch;
+    }
+    .booking-info .contact-line {
+      margin-top: 2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--steam);
+    }
+    .booking-info .contact-line a {
+      color: var(--ember-light);
+      text-decoration: none;
+    }
+
+    /* ── BOOKING EMBED PLACEHOLDER ── */
+    .booking-embed-wrapper {
+      position: relative;
+    }
+    .booking-embed-frame {
+      width: 100%;
+      min-height: 520px;
+      background: rgba(255,255,255,0.03);
+      border: 0.5px solid rgba(216,208,196,0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      padding: 3rem;
+      text-align: center;
+    }
+    .embed-icon {
+      width: 48px;
+      height: 48px;
+      border: 0.5px solid rgba(196,97,42,0.5);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+    .embed-title {
+      font-size: 1.3rem;
+      font-weight: 400;
+    }
+    .embed-desc {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--steam);
+      text-transform: uppercase;
+      max-width: 28ch;
+      line-height: 1.8;
+    }
+    .embed-code-hint {
+      margin-top: 1rem;
+      padding: 0.75rem 1.25rem;
+      background: rgba(216,208,196,0.05);
+      border: 0.5px dashed rgba(216,208,196,0.25);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--ember-light);
+      letter-spacing: 0.05em;
+      line-height: 1.9;
+      text-align: left;
+      white-space: pre;
+      width: 100%;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 3rem;
+      border-top: 0.5px solid rgba(216,208,196,0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    footer p {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      color: var(--steam);
+      opacity: 0.5;
+      text-transform: uppercase;
+    }
+
+    /* ── REVEAL ANIMATION ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1.25rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero { padding: 0 1.5rem 5rem; }
+      .stats-band { grid-template-columns: 1fr; }
+      .stat { border-right: none; border-bottom: 0.5px solid rgba(216,208,196,0.12); padding: 2rem 1.5rem; }
+      .section { padding: 5rem 1.5rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      #book { grid-template-columns: 1fr; gap: 3rem; padding: 5rem 1.5rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Sauna Boat</a>
+    <ul class="nav-links">
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#book">Book</a></li>
+      <li><a href="mailto:hello@saunaboat.com">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="wisps">
+      <div class="wisp"></div>
+      <div class="wisp"></div>
+      <div class="wisp"></div>
+    </div>
+
+    <p class="hero-eyebrow reveal">Est. 2024 · Open Water Bathing</p>
+    <h1 class="hero-title reveal">Steam on <em>open water.</em></h1>
+    <p class="hero-sub reveal">A floating sauna unlike anything else — gliding through the water while ancient heat surrounds you. Löyly, silence, and the horizon.</p>
+    <div class="hero-cta reveal">
+      <a href="#book" class="btn-primary">Book Now</a>
+      <a href="#experience" class="btn-ghost">Learn More</a>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-band">
+    <div class="stat reveal">
+      <div class="stat-num">85<span class="stat-unit">°C</span></div>
+      <p class="stat-label">Authentic Finnish Heat</p>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num">8</div>
+      <p class="stat-label">Guests Maximum</p>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num">2<span class="stat-unit">hr</span></div>
+      <p class="stat-label">Minimum Session</p>
+    </div>
+  </div>
+
+  <!-- EXPERIENCE -->
+  <section class="section" id="experience">
+    <p class="section-label reveal">The Experience</p>
+    <h2 class="section-title reveal">An <em>ancient ritual,</em> reimagined on water.</h2>
+
+    <div class="features-grid">
+      <div class="feature reveal">
+        <span class="feature-icon">🔥</span>
+        <h3 class="feature-title">Kiuas Wood Stove</h3>
+        <p class="feature-desc">A traditional Finnish wood-fired kiuas heating genuine Finnish sauna stones. Real smoke, real steam, real ritual.</p>
+      </div>
+      <div class="feature reveal">
+        <span class="feature-icon">🌊</span>
+        <h3 class="feature-title">Jump & Swim</h3>
+        <p class="feature-desc">Step out of the sauna and dive directly into open water. The contrast between heat and cold is the heart of the Nordic tradition.</p>
+      </div>
+      <div class="feature reveal">
+        <span class="feature-icon">🌅</span>
+        <h3 class="feature-title">Private Charter</h3>
+        <p class="feature-desc">The entire boat is yours. Bring your closest people, pour a cold drink, and watch the sunset from the deck.</p>
+      </div>
+      <div class="feature reveal">
+        <span class="feature-icon">🧴</span>
+        <h3 class="feature-title">Birch & Eucalyptus</h3>
+        <p class="feature-desc">Fresh birch whisks, eucalyptus oils, and cold towels provided. Every detail is considered for the full Scandinavian experience.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE DIVIDER -->
+  <div class="divider-quote">
+    <blockquote class="reveal">
+      "The sauna is the poor man's apothecary."
+      <cite>— Finnish Proverb</cite>
+    </blockquote>
+  </div>
+
+  <!-- BOOKING SECTION -->
+  <section id="book">
+    <div class="booking-info">
+      <p class="section-label reveal">Reserve Your Session</p>
+      <h2 class="section-title reveal">Set sail. <em>Get warm.</em></h2>
+      <p class="reveal">Sessions run year-round, weather permitting. Morning, afternoon, and sunset slots available Thursday through Sunday.</p>
+      <p class="reveal">Private group bookings and corporate events welcome. Minimum 2 guests, maximum 8.</p>
+      <p class="contact-line reveal">Questions? <a href="mailto:hello@saunaboat.com">hello@saunaboat.com</a></p>
+    </div>
+
+    <!-- BOOKING EMBED PLACEHOLDER -->
+    <div class="booking-embed-wrapper reveal">
+      <div class="booking-embed-frame">
+        <div class="embed-icon">📅</div>
+        <h3 class="embed-title">Your Booking Widget</h3>
+        <p class="embed-desc">Replace this block with your booking iframe or embed code</p>
+        <div class="embed-code-hint"><!-- Paste your booking embed here.
+Example:
+&lt;iframe
+  src="https://your-booking-site.com/embed"
+  width="100%"
+  height="520"
+  frameborder="0"
+&gt;&lt;/iframe&gt;
+--></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2024 Sauna Boat — All rights reserved</p>
+    <p>Built with fire &amp; water</p>
+  </footer>
+
+  <script>
+    // Intersection observer for reveal animations
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 60);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Trigger hero reveals immediately
+    document.querySelectorAll('.hero .reveal').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), 300 + i * 150);
+    });
+  </script>
+</body>
+</html>
